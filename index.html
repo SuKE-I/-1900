@@ -1,1 +1,343 @@
-# -1900
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>英単語4択アプリ 301〜400</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#fff; --text:#222; --sub:#667; --main:#4a6cf7;
+    --ok:#2e9e5b; --ng:#e0453a; --border:#dde1ec;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#14161c; --card:#1e2129; --text:#eceef3; --sub:#9aa0b0; --border:#333846; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--text);}
+  .wrap{max-width:560px;margin:0 auto;padding:16px;}
+  h1{font-size:20px;text-align:center;margin:12px 0 4px}
+  .card{background:var(--card);border-radius:16px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.08);margin-top:14px}
+  .sub{color:var(--sub);font-size:13px}
+  .btn{display:block;width:100%;padding:14px;border:1px solid var(--border);background:var(--card);color:var(--text);
+       border-radius:12px;font-size:16px;margin-top:10px;cursor:pointer;text-align:left}
+  .btn:active{transform:scale(.98)}
+  .btn.primary{background:var(--main);color:#fff;border:none;text-align:center;font-weight:bold}
+  .btn.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+  .btn.ng{background:var(--ng);color:#fff;border-color:var(--ng)}
+  .btn:disabled{cursor:default}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{padding:8px 12px;border:1px solid var(--border);border-radius:20px;cursor:pointer;font-size:14px;background:var(--card)}
+  .chip.on{background:var(--main);color:#fff;border-color:var(--main)}
+  .word{font-size:36px;font-weight:bold;text-align:center;margin:16px 0 8px;word-break:break-all}
+  .num{text-align:center}
+  .bar{height:8px;background:var(--border);border-radius:4px;overflow:hidden;margin-bottom:8px}
+  .bar>div{height:100%;background:var(--main);width:0;transition:width .3s}
+  .top{display:flex;justify-content:space-between;font-size:14px;color:var(--sub)}
+  .score{font-size:48px;font-weight:bold;text-align:center;margin:10px 0}
+  .row{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:15px}
+  .row b{min-width:110px}
+  .hidden{display:none}
+  .feedback{text-align:center;font-weight:bold;margin-top:12px;min-height:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>英単語4択アプリ</h1>
+  <div class="num sub">単語番号 301〜400</div>
+
+  <!-- スタート画面 -->
+  <div id="start" class="card">
+    <div><b>出題範囲</b></div>
+    <div class="chips" id="rangeChips"></div>
+    <div style="margin-top:18px"><b>出題形式</b></div>
+    <div class="chips" id="dirChips"></div>
+    <div style="margin-top:18px"><b>順番</b></div>
+    <div class="chips" id="orderChips"></div>
+    <button class="btn primary" id="startBtn" style="margin-top:22px">スタート</button>
+    <button class="btn hidden" id="wrongStartBtn" style="text-align:center">前回の間違いだけ復習する</button>
+  </div>
+
+  <!-- クイズ画面 -->
+  <div id="quiz" class="card hidden">
+    <div class="top"><span id="progress"></span><span id="scoreNow"></span></div>
+    <div class="bar"><div id="barIn"></div></div>
+    <div class="num sub" id="qnum"></div>
+    <div class="word" id="qword"></div>
+    <div id="choices"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="btn primary hidden" id="nextBtn">次へ</button>
+    <button class="btn" id="quitBtn" style="text-align:center;margin-top:16px;font-size:13px">やめる</button>
+  </div>
+
+  <!-- 結果画面 -->
+  <div id="result" class="card hidden">
+    <div class="sub" style="text-align:center">結果</div>
+    <div class="score" id="finalScore"></div>
+    <div class="sub" style="text-align:center" id="finalRate"></div>
+    <div id="wrongList" style="margin-top:16px"></div>
+    <button class="btn primary" id="retryWrongBtn">間違えた問題だけやり直す</button>
+    <button class="btn" id="backBtn" style="text-align:center">トップに戻る</button>
+  </div>
+</div>
+
+<script>
+// [番号, 単語, [選択肢1,2,3,4], 正解(1〜4)]
+const WORDS = [
+[301,"predict",["を無視する","を促進する","を予言[予測]する","を保持する"],3],
+[302,"examine",["を調べる","に近づく","を管理する","を決定する"],1],
+[303,"trust",["の方を好む","を尊敬する","を扱う","を信頼する"],4],
+[304,"stick",["を保存する","を追い求める","を広める","を動けなくする"],4],
+[305,"emerge",["を表す","を調べる","起こる","現れる"],4],
+[306,"vary",["を申し込む","さまざまである","を供給する","を特定する"],2],
+[307,"release",["を要求する","を放出する","を取り除く","を表す"],2],
+[308,"divide",["を破壊する","を分ける","を強く望む","を疑う"],2],
+[309,"enable",["（人）が〜できるようにする","調べる","推定する","現れる"],1],
+[310,"judge",["（を）認める","（を）判断する","を強く主張する","を管理する"],2],
+[311,"rely",["反応する","くつろぐ","頼る","反映する"],3],
+[312,"engage",["を稼ぐ","を励ます","を調べる","を従事させる"],4],
+[313,"shift",["を選ぶ","を手伝う","を変える","を除く"],3],
+[314,"adopt",["を引きつける","を採用する","を認める","を無視する"],2],
+[315,"acquire",["を要求する","を分ける","を強く望む","を得る"],4],
+[316,"expand",["（を）管理する","を調べる","（を）拡大する","を認める"],3],
+[317,"refuse",["に耐える","を明らかにする","を拒む","を妨げる"],3],
+[318,"strike",["を避ける","の心を打つ","を混ぜる","を述べる"],2],
+[319,"repeat",["（を）繰り返す","訴える","競争する","（を）妨げる"],1],
+[320,"consume",["を比較する","を消費する","を見なす","を管理する"],2],
+[321,"confuse",["を混同する","を含む","をつなぐ","を実施する"],1],
+[322,"select",["を提案する","を広める","を解決する","を選ぶ"],4],
+[323,"evolve",["現れる","存在する","参加する","（徐々に）発展する"],4],
+[324,"convince",["を納得[確信]させる","を完成させる","を比較する","を消費する"],1],
+[325,"recall",["を思い出す","を識別できる","を放出する","に気づく"],1],
+[326,"destroy",["を破壊する","について述べる","を定義する","を決定する"],1],
+[327,"preserve",["を保存する","の方を好む","を促進する","を妨げる"],1],
+[328,"organize",["を提供する","に反対する","に気づく","を準備する"],4],
+[329,"warn",["（人）に警告[注意]する","（人）を触発する","（人）に言及する","（人）をびっくりさせる"],1],
+[330,"address",["を当然のことと思う","を結び付けて考える","（問題など）に対処する","を疑う"],3],
+[331,"operate",["を準備する","を消費する","を指し示す","を操作する"],4],
+[332,"participate",["関与する","参加する","適応する","頼る"],2],
+[333,"surround",["を取り巻く","を供給する","を調査する","を放出する"],1],
+[334,"flow",["流れる","起こる","捜す","頼る"],1],
+[335,"bore",["を噛む","飢える","を掘る","（人）を退屈させる"],4],
+[336,"complain",["（と）不平[苦情]を言う","を比較する","を見なす","（を）心配する"],1],
+[337,"host",["を出版する","を主催する","停止する","を印刷する"],2],
+[338,"combine",["を含む","を結び付ける","を比較する","と不平[苦情]を言う"],2],
+[339,"extend",["を伸[延]ばす","を信頼する","を引きつける","を認める"],1],
+[340,"appreciate",["を正当に評価する","と主張する","を予言する","に言及する"],1],
+[341,"target",["料金","（到達・攻撃）目標","権利","貿易"],2],
+[342,"element",["環境","細胞","源","要素"],4],
+[343,"principle",["影響（力）","主張","原則","考え"],3],
+[344,"phenomenon",["機能","特徴","影響","現象"],4],
+[345,"atmosphere",["利点","表面","大気","地域"],3],
+[346,"origin",["起源","焦点","跡","細胞"],1],
+[347,"personality",["個性","個人","組織","主張"],1],
+[348,"capacity",["資源","存在","（最大）容量","傾向"],3],
+[349,"profit",["価値","数字","（社会的）慣習","利益"],4],
+[350,"circumstance",["地域","質","状況","表面"],3],
+[351,"manner",["原因","範囲","作法","問題"],3],
+[352,"threat",["状況","苦痛","脅威","影響"],3],
+[353,"resident",["地域","（職場の）同僚","個性","居住者"],4],
+[354,"wealth",["収入","富","状況","結果"],2],
+[355,"institution",["機能","機関","革命","同僚"],2],
+[356,"authority",["（関係）当局","機能","先祖","著者"],1],
+[357,"vote",["（専門）用語","見解","特性","投票"],4],
+[358,"sight",["考え方","富","光景","焦点"],3],
+[359,"campaign",["争い","結果","運動","（社会的な）慣習"],3],
+[360,"fund",["基金","賃借料","欠点","機能"],1],
+[361,"web",["くし","視覚","犯罪","ウェブ"],4],
+[362,"symbol",["対称","象徴","情熱","共感"],2],
+[363,"analysis",["戦略","分析（結果）","接近","統計"],2],
+[364,"version",["傾向","（本・製品などの）版","価値","特性"],2],
+[365,"perspective",["傾向","主張","個性","観点"],4],
+[366,"crisis",["内容","危機","状況","原因"],2],
+[367,"disaster",["脅威","救い","気圧","災害"],4],
+[368,"lecture",["紹介","伝説","角度","講義"],4],
+[369,"psychology",["科学技術","心理学","哲学","文学"],2],
+[370,"gender",["（社会的・文化的）性","先祖","問題","個人"],1],
+[371,"custom",["地域","個体","（社会的な）慣習","価値"],3],
+[372,"court",["状況","作物","裁判所","（大）企業"],3],
+[373,"desert",["気圧","作物","地域","砂漠"],4],
+[374,"soil",["土地","一巻き","温度","骨折"],1],
+[375,"agriculture",["産業","作物","資源","農業"],4],
+[376,"fossil",["材料","（生物の）種","焦点","化石"],4],
+[377,"document",["内容","探求者","（公）文書","文学"],3],
+[378,"vocabulary",["主張","語彙","数字","業績"],2],
+[379,"intelligent",["独立した","聡明な","積極的な","明らかな"],2],
+[380,"conscious",["必要不可欠な","潜在的な","意識して","明らかな"],3],
+[381,"capable",["実際の","独立した","能力がある","適切な"],3],
+[382,"accurate",["私的な","正確な","効率的な","明らかな"],2],
+[383,"fundamental",["典型的な","普遍的な","全般的な","基本的な"],4],
+[384,"artificial",["財政（上）の","公式の","身体の","人工の"],4],
+[385,"firm",["明らかな","活気のある","確固たる","穏やかな"],3],
+[386,"overall",["総合的な","十分な","必要不可欠な","攻撃的な"],1],
+[387,"rural",["都市の","人の住まない","出生地の","田舎の"],4],
+[388,"military",["穏やかな","暴力的な","軍の","社会的な"],3],
+[389,"nuclear",["身体の","特定の","核の","遺伝（子）の"],3],
+[390,"biological",["生物学（上）の","熱帯の","財政（上）の","政治（上）の"],1],
+[391,"constant",["複雑な","普遍的な","忍耐強い","絶え間ない"],4],
+[392,"severe",["正確な","穏やかな","（人・規律・事情・天気などが）厳しい","珍しい"],3],
+[393,"visual",["視覚の","田舎の","認知の","直接の"],1],
+[394,"enormous",["莫大な","最も重要な","全般的な","さまざまな"],1],
+[395,"convenient",["忍耐強い","便利な","可動式の","意識して"],2],
+[396,"domestic",["家庭の","公の","田舎の","普通の"],1],
+[397,"mass",["在庫品","聴衆","傾向","大規模な"],4],
+[398,"typical",["理想的な","典型的な","必要な","現在の"],2],
+[399,"overseas",["全般の","野外で","海外へ","前方に"],3],
+[400,"nevertheless",["同様に","さらに","それゆえに","それにもかかわらず"],4]
+].map(w => ({num:w[0], word:w[1], choices:w[2], ans:w[3]-1}));
+
+const RANGES = [
+  {label:"301〜400（全部）", from:301, to:400},
+  {label:"301〜325", from:301, to:325},
+  {label:"326〜350", from:326, to:350},
+  {label:"351〜375", from:351, to:375},
+  {label:"376〜400", from:376, to:400},
+  {label:"301〜340（動詞）", from:301, to:340},
+  {label:"341〜378（名詞）", from:341, to:378},
+  {label:"379〜400（形容詞など）", from:379, to:400},
+];
+const DIRS = [
+  {label:"英語 → 日本語", v:"e2j"},
+  {label:"日本語 → 英語", v:"j2e"},
+];
+const ORDERS = [
+  {label:"ランダム", v:"random"},
+  {label:"番号順", v:"seq"},
+];
+
+let sel = {range:0, dir:0, order:0};
+let questions = [], idx = 0, score = 0, wrongs = [], answered = false;
+
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+
+function safeGet(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
+function safeSet(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+function buildChips(containerId, items, key){
+  const box = $(containerId); box.innerHTML = "";
+  items.forEach((it,i)=>{
+    const d = document.createElement("div");
+    d.className = "chip" + (sel[key]===i ? " on":"");
+    d.textContent = it.label;
+    d.onclick = ()=>{ sel[key]=i; buildChips(containerId, items, key); };
+    box.appendChild(d);
+  });
+}
+
+function show(id){ ["start","quiz","result"].forEach(x=>$(x).classList.toggle("hidden", x!==id)); window.scrollTo(0,0); }
+
+function initStart(){
+  buildChips("rangeChips", RANGES, "range");
+  buildChips("dirChips", DIRS, "dir");
+  buildChips("orderChips", ORDERS, "order");
+  const w = safeGet("vocab301_wrongs");
+  const b = $("wrongStartBtn");
+  if(w && w.length){ b.classList.remove("hidden"); b.textContent = `前回の間違い ${w.length}問 だけ復習する`; }
+  else b.classList.add("hidden");
+  show("start");
+}
+
+function startQuiz(list){
+  const dir = DIRS[sel.dir].v;
+  questions = (sel.order===0 ? shuffle(list) : list.slice().sort((a,b)=>a.num-b.num)).map(w=>({...w, dir}));
+  idx = 0; score = 0; wrongs = [];
+  show("quiz");
+  renderQ();
+}
+
+function renderQ(){
+  answered = false;
+  const q = questions[idx];
+  $("progress").textContent = `${idx+1} / ${questions.length}`;
+  $("scoreNow").textContent = `正解 ${score}`;
+  $("barIn").style.width = (idx/questions.length*100) + "%";
+  $("qnum").textContent = `No.${q.num}`;
+  $("feedback").textContent = "";
+  $("nextBtn").classList.add("hidden");
+
+  let prompt, options, correct;
+  if(q.dir==="e2j"){
+    prompt = q.word;
+    options = q.choices.map((c,i)=>({text:c, ok:i===q.ans}));
+  } else {
+    prompt = q.choices[q.ans];
+    // ダミーは他の単語から3つ選ぶ
+    const dummies = shuffle(WORDS.filter(w=>w.num!==q.num)).slice(0,3);
+    options = [{text:q.word, ok:true}, ...dummies.map(d=>({text:d.word, ok:false}))];
+  }
+  options = shuffle(options);
+  $("qword").textContent = prompt;
+  $("qword").style.fontSize = q.dir==="e2j" ? "36px" : "24px";
+
+  const box = $("choices"); box.innerHTML = "";
+  options.forEach((o,i)=>{
+    const b = document.createElement("button");
+    b.className = "btn";
+    b.textContent = `${i+1}. ${o.text}`;
+    b.onclick = ()=>choose(b, o.ok, options, box);
+    box.appendChild(b);
+  });
+}
+
+function choose(btn, ok, options, box){
+  if(answered) return;
+  answered = true;
+  const q = questions[idx];
+  const btns = box.querySelectorAll(".btn");
+  btns.forEach((b,i)=>{ b.disabled = true; if(options[i].ok) b.classList.add("ok"); });
+  if(ok){
+    score++;
+    $("feedback").textContent = "⭕ 正解！";
+    $("feedback").style.color = "var(--ok)";
+  } else {
+    btn.classList.add("ng");
+    wrongs.push(q);
+    $("feedback").textContent = `❌ 不正解　正解：${q.choices[q.ans]}`;
+    $("feedback").style.color = "var(--ng)";
+  }
+  $("scoreNow").textContent = `正解 ${score}`;
+  const nb = $("nextBtn");
+  nb.textContent = idx+1 < questions.length ? "次へ" : "結果を見る";
+  nb.classList.remove("hidden");
+}
+
+function next(){
+  idx++;
+  if(idx < questions.length) renderQ();
+  else finish();
+}
+
+function finish(){
+  $("barIn").style.width = "100%";
+  safeSet("vocab301_wrongs", wrongs.map(w=>w.num));
+  $("finalScore").textContent = `${score} / ${questions.length}`;
+  $("finalRate").textContent = `正答率 ${Math.round(score/questions.length*100)}%`;
+  const wl = $("wrongList");
+  if(wrongs.length){
+    wl.innerHTML = "<b>間違えた単語</b>" + wrongs.map(w=>`<div class="row"><b>${w.num}. ${w.word}</b><span>${w.choices[w.ans]}</span></div>`).join("");
+    $("retryWrongBtn").classList.remove("hidden");
+  } else {
+    wl.innerHTML = '<div style="text-align:center;font-weight:bold">全問正解！🎉</div>';
+    $("retryWrongBtn").classList.add("hidden");
+  }
+  show("result");
+}
+
+$("startBtn").onclick = ()=>{
+  const r = RANGES[sel.range];
+  startQuiz(WORDS.filter(w=>w.num>=r.from && w.num<=r.to));
+};
+$("wrongStartBtn").onclick = ()=>{
+  const nums = safeGet("vocab301_wrongs") || [];
+  const list = WORDS.filter(w=>nums.includes(w.num));
+  if(list.length) startQuiz(list);
+};
+$("nextBtn").onclick = next;
+$("quitBtn").onclick = ()=>{ if(confirm("途中でやめますか？")) initStart(); };
+$("retryWrongBtn").onclick = ()=>startQuiz(wrongs.slice());
+$("backBtn").onclick = initStart;
+
+initStart();
+</script>
+</body>
+</html>
